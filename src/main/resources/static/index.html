@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NoteBuddy AI</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .box {
+            background: #1e293b;
+            padding: 20px;
+            margin: 20px auto;
+            width: 60%;
+            border-radius: 10px;
+        }
+
+        button {
+            background: #38bdf8;
+            border: none;
+            padding: 10px 20px;
+            color: black;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        input {
+            padding: 10px;
+            width: 70%;
+            border-radius: 5px;
+            border: none;
+        }
+
+        pre {
+            text-align: left;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📘 NoteBuddy AI</h1>
+
+<!-- Upload Section -->
+<div class="box">
+    <h2>Upload PDF</h2>
+    <input type="file" id="fileInput">
+    <br>
+    <button onclick="uploadFile()">Upload & Summarize</button>
+</div>
+
+<!-- Summary -->
+<div class="box">
+    <h2>Summary</h2>
+    <pre id="summary"></pre>
+</div>
+
+<!-- Ask Question -->
+<div class="box">
+    <h2>Ask Question</h2>
+    <input type="text" id="question" placeholder="Enter your question">
+    <br>
+    <button onclick="askQuestion()">Ask</button>
+</div>
+
+<!-- Answer -->
+<div class="box">
+    <h2>Answer</h2>
+    <pre id="answer"></pre>
+</div>
+
+<!-- Flashcards -->
+<div class="box">
+    <h2>Flashcards</h2>
+    <button onclick="getFlashcards()">Generate</button>
+    <pre id="flashcards"></pre>
+</div>
+
+<script>
+
+async function uploadFile() {
+
+    const file = document.getElementById("fileInput").files[0];
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("http://localhost:8080/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const text = await response.text();
+
+    document.getElementById("summary").innerText = text;
+}
+
+async function askQuestion() {
+
+    const question = document.getElementById("question").value;
+
+    const response = await fetch("http://localhost:8080/ask", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: question
+        })
+    });
+
+    const text = await response.text();
+
+    document.getElementById("answer").innerText = text;
+}
+
+async function getFlashcards() {
+
+    const response = await fetch("http://localhost:8080/flashcards");
+
+    const text = await response.text();
+
+    document.getElementById("flashcards").innerText = text;
+}
+
+</script>
+
+</body>
+</html>
